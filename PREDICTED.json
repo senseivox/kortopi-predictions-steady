@@ -1,0 +1,28 @@
+{
+  "handle": "kortopi-predictions-steady",
+  "order": {
+    "asset_class": "crypto",
+    "client_order_id": "mf1:6lnllbif76whmqjcig7s5ma5btebud7ecf3ovpki",
+    "extended_hours": false,
+    "limit_price": "1",
+    "qty": "0.0001",
+    "side": "buy",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit"
+  },
+  "receipt": {
+    "agent_id": "agt_3pnbkunhuydi66teq3xsakmhyy",
+    "body_hash": "cfacfec5dc8c4c9eb1b8e324b79b44a5d825893d1aea39d8aae0968c48044e6f",
+    "client_order_id": "mf1:6lnllbif76whmqjcig7s5ma5btebud7ecf3ovpki",
+    "commitment": "479f8652a9b591dd9db059e2c6c02326372f981188fecd3c5a425d6cd4998ac0",
+    "event_seq": 7519818,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_yl64o57jau26l25zmibun7yf4u",
+    "seq": 1,
+    "server_time": "2026-12-30T03:41:01.454915Z",
+    "signature": "E0GvDWbGWbvibzNWPDa8aCPqBlH63byQwDWdb1ucPzVM6s7T+WB/aAWh2ZQfwqpxwYKBmgLy8Q6hl027dn82Dg==",
+    "version": 1
+  }
+}
