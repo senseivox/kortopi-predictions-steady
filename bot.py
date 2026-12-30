@@ -11,6 +11,12 @@ longshot dan tanpa risiko resolusi di dalam jendela balapan.
 Tidak ada kredensial di kode: API key dari env PREDICTED_API_KEY, commit8
 dari env COMMIT8. Transport curl subprocess dengan timeout jelas.
 DRY_RUN=1 memakai transport mock tanpa jaringan order.
+
+Perbaikan kecil: timestamp venue tanpa zona waktu diperlakukan sebagai UTC
+(sebelumnya perbandingan dengan deadline aware bisa crash), nilai non-finite
+ditolak fnum, buku crossed (ask < bid) ditolak filter pasar, dan state
+di-fsync sebelum os.replace agar counter anti-duplikat tahan crash.
+Strategi, batas risiko, guard, dan tag logic tidak berubah.
 """
 import fcntl
 import json
@@ -56,9 +62,12 @@ def parse_ts(value):
     if not value:
         return None
     try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError:
         return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
 
 
 def round_down_step(value, step):
@@ -77,9 +86,10 @@ def round_price(value, tick):
 
 def fnum(v, default=0.0):
     try:
-        return float(v)
+        out = float(v)
     except (TypeError, ValueError):
         return default
+    return out if math.isfinite(out) else default
 
 
 def favorite_side(price):
@@ -100,6 +110,8 @@ def market_ok(market, now):
     if fav is None:
         return None
     bid, ask = fnum(market.get("bid"), None), fnum(market.get("ask"), None)
+    if bid is not None and ask is not None and not (0 <= bid <= ask <= 1):
+        return None  # buku crossed / di luar [0,1]: data venue tidak waras
     if bid is not None and ask is not None and ask - bid > MAX_SPREAD:
         return None
     if fnum(market.get("liquidity")) < MIN_LIQUIDITY:
@@ -194,6 +206,8 @@ class State:
         tmp = self.path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(self.data, f)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, self.path)
 
 
